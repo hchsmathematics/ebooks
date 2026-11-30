@@ -79,7 +79,9 @@ table.dt td,table.dt th{border:1px solid var(--navy);padding:.8mm 3mm;text-align
 table.dt th{background:var(--lblue);font-weight:700}
 /* contents */
 .toc h1{font-size:30pt;color:var(--blue);margin:0 0 6mm;font-weight:800}
-.toc .cols{columns:2;column-gap:12mm}
+.toc .cols{columns:1}
+.toc .secs{columns:2;column-gap:12mm;column-fill:balance}
+.toc .secs a{break-inside:avoid}
 .toc .tc{break-inside:avoid;margin-bottom:5mm}
 .toc .tc a{display:flex;text-decoration:none;font-size:9pt;line-height:1.55}
 .toc .tc a .id{min-width:9mm;font-weight:700}
@@ -236,7 +238,7 @@ function renderQ(q){
   if(q.flat){
     body='<div class="grid" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))">'+q.items.map(it=>
       '<div class="it"><span class="lb" style="font-size:10pt">'+it.n+'.</span><span class="tx">'+rich(it.q,true)+(it.f?figHTML(it.f,'in'):'')+'</span></div>').join('')+'</div>';
-  } else if(q.items.length===1 && !q.items[0].q){ body=''; }
+  } else if(q.items.length===1 && !q.items[0].q && !q.items[0].f){ body=''; }
   else {
     const noLabel = q.items.length===1;
     body='<div class="grid" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))">'+q.items.map((it,i)=>
@@ -258,7 +260,7 @@ function renderBlock(b){
     case 'tip': return '<div class="tip">'+rich(b.x,false)+'</div>';
     case 'ex': {
       const steps=b.steps.map(s=>'<div class="st">'+rich(s,true)+'</div>').join('');
-      return '<div class="example"><div class="eh">Worked Example '+b.n+'</div><div class="eb"><div class="ec"><div class="eq">'+rich(b.q,true)+'</div>'+steps+(b.a?'<div class="ans">'+rich(b.a,true)+'</div>':'')+'</div>'+(b.fig?'<div class="ef">'+figHTML(b.fig)+'</div>':'')+'</div></div>';
+      return '<div class="example"><div class="eh">Worked Example '+b.n+'</div><div class="eb"><div class="ec"><div class="eq">'+rich(b.q,true)+'</div>'+(b.tbl?tblHTML(b.tbl):'')+steps+(b.a?'<div class="ans">'+rich(b.a,true)+'</div>':'')+'</div>'+(b.fig?'<div class="ef">'+figHTML(b.fig)+'</div>':'')+'</div></div>';
     }
     case 'exercise': {
       return '<div class="exh"><span class="l">Exercise '+b.id+'</span>'+(hasCalc(b)?CALC:'')+'<span class="rule"></span></div>'+b.qs.map(renderQ).join('');
@@ -301,9 +303,9 @@ function tocHTML(links, pages){
   const pg=(id)=>pages&&pages[id]!=null? pages[id] : (pages? '00':'');
   const href=(id)=>links==='web'?'#/'+id:'#'+id;
   BOOK.chapters.forEach(c=>{
-    h+='<div class="tc"><a class="ch" href="'+(links==='web'?'#/'+c.id:'#c-'+c.id)+'"><span class="id">'+c.id+'</span><span class="tt">'+esc(c.title)+'</span>'+(links==='web'?'':'<span class="pg">'+pg('c-'+c.id)+'</span>')+'</a>';
+    h+='<div class="tc"><a class="ch" href="'+(links==='web'?'#/'+c.id:'#c-'+c.id)+'"><span class="id">'+c.id+'</span><span class="tt">'+esc(c.title)+'</span>'+(links==='web'?'':'<span class="pg">'+pg('c-'+c.id)+'</span>')+'</a><div class="secs">';
     c.sections.forEach(s=>{ h+='<a href="'+(links==='web'?'#/'+s.id:'#s-'+s.id)+'"><span class="id">'+s.id+'</span><span class="tt">'+esc(s.title)+(s.ext?'<span class="xt">Ext</span>':'')+'</span>'+(links==='web'?'':'<span class="pg">'+pg(s.id)+'</span>')+'</a>'; });
-    h+='</div>';
+    h+='</div></div>';
   });
   h+='<div class="tc"><a class="ch" href="#answers-top"><span class="id"></span><span class="tt">Answers</span><span class="pg">'+pg('answers')+'</span></a></div>';
   h+='</div></div>';
@@ -328,7 +330,25 @@ function tocHTML(links, pages){
   });
   nh+='<div class="c ans"><a href="#/answers"><span class="id">✓</span>Answers</a></div>';
   $('#navlist').innerHTML=nh;
-  $('#prt').onclick=()=>{ try{ window.print(); }catch(e){} };
+  // Print: Google Sites (and other embeds) run this page in a sandboxed iframe where window.print() is silently blocked.
+  // So we open just the current page in a new tab, add a banner, and print from there.
+  function printPage(){
+    const inFrame=(function(){ try{ return window.self!==window.top; }catch(e){ return true; } })();
+    if(!inFrame){ try{ window.print(); return; }catch(e){} }
+    const css=Array.from(document.querySelectorAll('style')).map(s=>s.textContent).join('\n');
+    const body=document.getElementById('main').innerHTML;
+    const doc='<!doctype html><html><head><meta charset="utf-8"><title>'+document.title.replace(/</g,'')+'</title><style>'+css+
+      '\n.pbanner{position:sticky;top:0;background:#1e1b5e;color:#fff;font:14px sans-serif;padding:10px 16px;display:flex;gap:12px;align-items:center;z-index:9}'+
+      '.pbanner button{font:inherit;padding:6px 14px;border:0;border-radius:6px;background:#fff;color:#1e1b5e;font-weight:700;cursor:pointer}'+
+      '@media print{.pbanner{display:none!important}}.main{margin:0!important;padding:0!important;max-width:none!important}</style></head><body>'+
+      '<div class="pbanner"><span>Print preview of this page. If the print window does not open, press <b>Ctrl+P</b> (Windows) or <b>&#8984;+P</b> (Mac).</span><button onclick="window.print()">Print</button></div>'+
+      '<main class="main">'+body+'</main></body></html>';
+    const w=window.open('','_blank');
+    if(!w){ try{ window.print(); }catch(e){} alert('Your browser blocked the print window. Allow pop-ups for this site, or use Ctrl+P (Windows) / ⌘+P (Mac).'); return; }
+    w.document.open(); w.document.write(doc); w.document.close();
+    setTimeout(()=>{ try{ w.focus(); w.print(); }catch(e){} }, 700);
+  }
+  $('#prt').onclick=printPage;
   $('#menu').onclick=()=>$('#side').classList.toggle('show');
   $('#q').addEventListener('input',e=>{
     const v=e.target.value.toLowerCase().trim();
