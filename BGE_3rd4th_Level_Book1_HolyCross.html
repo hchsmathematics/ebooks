@@ -158,6 +158,13 @@ body{font-size:16px;background:#f5f5fa}
 .side .ans{margin-top:10px;border-top:1px solid #dcdce6;padding-top:8px}
 .main{margin:58px 0 0 320px;padding:30px 36px 80px}
 body.nosb .side{display:none}
+.hdr .ic{display:none}
+.hdr .zm{display:flex;align-items:center;gap:8px;color:#fff;font-size:13px}
+.hdr .zm input{width:110px;accent-color:#a9aadc}
+.hdr .zm .zl{font-weight:800;font-size:15px}
+.hdr .zm .zv{min-width:40px;cursor:pointer;opacity:.85}
+.hdr .ttl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.fullw .page,body.fullw .pn{max-width:none}
 body.nosb .main{margin-left:0}
 .page{max-width:880px;margin:0 auto;background:#fff;border-radius:10px;padding:34px 44px 44px;box-shadow:0 1px 4px rgba(28,28,64,.12)}
 .crumb{font-size:12.5px;color:var(--grey);margin-bottom:18px}
@@ -195,6 +202,14 @@ body.nosb .main{margin-left:0}
   .page{padding:22px 18px 30px}
   .hdr .menu{display:block}
   .hdr .ttl small{display:none}
+  .hdr{gap:8px;padding:0 8px}
+  .hdr img{width:34px;height:34px}
+  .hdr .ttl{font-size:14px;flex:1 1 auto}
+  .hdr .sp,.hdr .zm{display:none}
+  .hdr .lbl{display:none}
+  .hdr .ic{display:block}
+  .hdr button,.hdr a.b{width:38px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .hdr .menu{font-size:18px}
   .q .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .ansgrid{grid-template-columns:repeat(2,1fr)!important}
   .example .eb{flex-direction:column;align-items:stretch}.example .ef{max-width:100%}
@@ -323,7 +338,7 @@ function tocHTML(links, pages){
   const chOf=id=>BOOK.chapters.find(c=>c.id===id.split('.')[0]);
   // header + sidebar
   document.body.insertAdjacentHTML('afterbegin',
-   '<div class="hdr"><button class="menu" id="menu" title="Hide or show the contents menu">☰ Contents</button><img src="'+BOOK.badge_s+'" alt="badge"><div class="ttl" data-go="#/">'+BOOK.short+'<small>HOLY CROSS MATHEMATICS DEPARTMENT</small></div><div class="sp"></div><a class="b" href="#/answers">Answers</a><button id="prt">Print page</button></div>'+
+   '<div class="hdr"><button class="menu" id="menu" title="Hide or show the contents menu">☰<span class="lbl"> Contents</span></button><img src="'+BOOK.badge_s+'" alt="badge"><div class="ttl" data-go="#/">'+BOOK.short+'<small>HOLY CROSS MATHEMATICS DEPARTMENT</small></div><div class="sp"></div><div class="zm"><span class="zl" title="Zoom">A</span><input type="range" id="zoom" min="80" max="170" step="5" value="100" title="Zoom"><span class="zv" id="zv">100%</span><button id="fw" title="Switch between the original page width and full width">Full width</button></div><a class="b" id="ans" href="#/answers" title="Answers"><span class="lbl">Answers</span><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></a><button id="prt" title="Print page"><span class="lbl">Print page</span><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><rect x="7" y="14" width="10" height="7"/></svg></button></div>'+
    '<nav class="side" id="side"><input id="q" placeholder="Search topics…" autocomplete="off"><div id="navlist"></div></nav><main class="main" id="main"></main>');
   let nh='';
   BOOK.chapters.forEach(c=>{
@@ -351,6 +366,13 @@ function tocHTML(links, pages){
     setTimeout(()=>{ try{ w.focus(); w.print(); }catch(e){} }, 700);
   }
   $('#prt').onclick=printPage;
+  // zoom slider and full-width toggle (desktop)
+  function setZoom(v){ document.getElementById('main').style.zoom=(v/100); $('#zv').textContent=v+'%'; $('#zoom').value=v; try{ localStorage.setItem('hcZoom',String(v)); }catch(e){} }
+  $('#zoom').addEventListener('input',e=>setZoom(+e.target.value));
+  $('#zv').onclick=()=>setZoom(100);
+  function setFull(on){ document.body.classList.toggle('fullw',on); $('#fw').textContent=on?'Original width':'Full width'; try{ localStorage.setItem('hcFull',on?'1':'0'); }catch(e){} }
+  $('#fw').onclick=()=>setFull(!document.body.classList.contains('fullw'));
+  try{ const z=+localStorage.getItem('hcZoom'); if(z>=80&&z<=170) setZoom(z); if(localStorage.getItem('hcFull')==='1') setFull(true); }catch(e){}
   // contents menu: hide / show (remembered where the browser allows it)
   try{ if(localStorage.getItem('hcMenuHidden')==='1') document.body.classList.add('nosb'); }catch(e){}
   $('#menu').onclick=()=>{
