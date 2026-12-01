@@ -138,7 +138,7 @@ body{font-size:16px;background:#f5f5fa}
 .hdr .sp{flex:1}
 .hdr button,.hdr a.b{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
 .hdr button:hover,.hdr a.b:hover{background:rgba(255,255,255,.12)}
-.hdr .menu{display:none}
+.hdr .menu{display:block}
 .side{position:fixed;top:58px;bottom:0;left:0;width:320px;background:#fff;border-right:1px solid #dcdce6;overflow-y:auto;z-index:20;padding:12px 10px 60px}
 .side input{width:100%;padding:9px 12px;border:1px solid #c9c9d8;border-radius:8px;font:inherit;font-size:14px;margin-bottom:10px;outline:none}
 .side input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--mblue)}
@@ -157,6 +157,8 @@ body{font-size:16px;background:#f5f5fa}
 .side .xt{font-size:10px;background:var(--blue);color:#fff;border-radius:8px;padding:0 6px;margin-left:6px}
 .side .ans{margin-top:10px;border-top:1px solid #dcdce6;padding-top:8px}
 .main{margin:58px 0 0 320px;padding:30px 36px 80px}
+body.nosb .side{display:none}
+body.nosb .main{margin-left:0}
 .page{max-width:880px;margin:0 auto;background:#fff;border-radius:10px;padding:34px 44px 44px;box-shadow:0 1px 4px rgba(28,28,64,.12)}
 .crumb{font-size:12.5px;color:var(--grey);margin-bottom:18px}
 .crumb a{color:var(--dblue);text-decoration:none}.crumb a:hover{text-decoration:underline}
@@ -321,7 +323,7 @@ function tocHTML(links, pages){
   const chOf=id=>BOOK.chapters.find(c=>c.id===id.split('.')[0]);
   // header + sidebar
   document.body.insertAdjacentHTML('afterbegin',
-   '<div class="hdr"><button class="menu" id="menu">☰</button><img src="'+BOOK.badge_s+'" alt="badge"><div class="ttl" data-go="#/">'+BOOK.short+'<small>HOLY CROSS MATHEMATICS DEPARTMENT</small></div><div class="sp"></div><a class="b" href="#/answers">Answers</a><button id="prt">Print page</button></div>'+
+   '<div class="hdr"><button class="menu" id="menu" title="Hide or show the contents menu">☰ Contents</button><img src="'+BOOK.badge_s+'" alt="badge"><div class="ttl" data-go="#/">'+BOOK.short+'<small>HOLY CROSS MATHEMATICS DEPARTMENT</small></div><div class="sp"></div><a class="b" href="#/answers">Answers</a><button id="prt">Print page</button></div>'+
    '<nav class="side" id="side"><input id="q" placeholder="Search topics…" autocomplete="off"><div id="navlist"></div></nav><main class="main" id="main"></main>');
   let nh='';
   BOOK.chapters.forEach(c=>{
@@ -349,7 +351,14 @@ function tocHTML(links, pages){
     setTimeout(()=>{ try{ w.focus(); w.print(); }catch(e){} }, 700);
   }
   $('#prt').onclick=printPage;
-  $('#menu').onclick=()=>$('#side').classList.toggle('show');
+  // contents menu: hide / show (remembered where the browser allows it)
+  try{ if(localStorage.getItem('hcMenuHidden')==='1') document.body.classList.add('nosb'); }catch(e){}
+  $('#menu').onclick=()=>{
+    if(window.innerWidth>900){
+      const h=document.body.classList.toggle('nosb');
+      try{ localStorage.setItem('hcMenuHidden',h?'1':'0'); }catch(e){}
+    } else $('#side').classList.toggle('show');
+  };
   $('#q').addEventListener('input',e=>{
     const v=e.target.value.toLowerCase().trim();
     document.querySelectorAll('#navlist .c').forEach(c=>{
