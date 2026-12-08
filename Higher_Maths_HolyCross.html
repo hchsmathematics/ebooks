@@ -462,7 +462,7 @@ function tocHTML(links, pages){
         html+=BOOK.chapters.map(c=>'<div class="ansch"><h3>Chapter '+c.id+' – '+esc(c.title)+'</h3>'+ansHTML(c)+'</div>').join('');
       } else { const c=BOOK.chapters.find(c=>c.id===cid);
         const bk=(prev===c.id||prev.indexOf(c.id+'.')===0)?'<p class="backlink" style="margin:6px 0 14px;font-weight:700"><a href="#/'+prev+'">← Back to '+(prev===c.id?'Chapter '+c.id:'Exercise '+prev)+'</a></p>':'';
-        html+=bk+'<div class="ansch"><h3>Chapter '+c.id+' – '+esc(c.title)+'</h3>'+ansHTML(c)+'</div><p><a href="#/answers">← All answers</a></p>'; }
+        html+=bk+'<div class="ansch"><h3>Chapter '+c.id+' – '+esc(c.title)+'</h3>'+ansHTML(c)+'</div>'+bk.replace('margin:6px 0 14px','margin:14px 0 6px')+'<p><a href="#/answers">← All answers</a></p>'; }
       html+='</div>'+pn(idx); setNav(''); document.title='Answers – Higher Mathematics';
     }
     else if(id.indexOf('.')<0){
