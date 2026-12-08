@@ -442,7 +442,9 @@ function tocHTML(links, pages){
   }
   function fromHash(){ try{ return decodeURIComponent((location.hash||'#/').slice(2)); }catch(e){ return ''; } }
   let cur=fromHash();
+  let prev='';
   function go(h){
+    prev=cur;
     cur=String(h).replace(/^#\//,'').replace(/^#$/,'');
     try{ history.pushState(null,'','#/'+cur); }catch(e){}
     route();
@@ -458,7 +460,9 @@ function tocHTML(links, pages){
       if(!cid){
         html+='<p>Choose a chapter, or scroll to see every answer.</p><div class="exlist">'+BOOK.chapters.map(c=>'<a href="#/answers/'+c.id+'"><b>Chapter '+c.id+'</b><span>'+esc(c.title)+'</span></a>').join('')+'</div>';
         html+=BOOK.chapters.map(c=>'<div class="ansch"><h3>Chapter '+c.id+' – '+esc(c.title)+'</h3>'+ansHTML(c)+'</div>').join('');
-      } else { const c=BOOK.chapters.find(c=>c.id===cid); html+='<div class="ansch"><h3>Chapter '+c.id+' – '+esc(c.title)+'</h3>'+ansHTML(c)+'</div><p><a href="#/answers">← All answers</a></p>'; }
+      } else { const c=BOOK.chapters.find(c=>c.id===cid);
+        const bk=(prev===c.id||prev.indexOf(c.id+'.')===0)?'<p class="backlink" style="margin:6px 0 14px;font-weight:700"><a href="#/'+prev+'">← Back to '+(prev===c.id?'Chapter '+c.id:'Exercise '+prev)+'</a></p>':'';
+        html+=bk+'<div class="ansch"><h3>Chapter '+c.id+' – '+esc(c.title)+'</h3>'+ansHTML(c)+'</div><p><a href="#/answers">← All answers</a></p>'; }
       html+='</div>'+pn(idx); setNav(''); document.title='Answers – Higher Mathematics';
     }
     else if(id.indexOf('.')<0){
