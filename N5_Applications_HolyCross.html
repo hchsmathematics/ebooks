@@ -378,7 +378,7 @@ function tocHTML(links, pages){
   const chOf=id=>BOOK.chapters.find(c=>c.id===id.split('.')[0]);
   // header + sidebar
   document.body.insertAdjacentHTML('afterbegin',
-   '<div class="hdr"><button class="menu" id="menu" title="Hide or show the contents menu">☰<span class="lbl"> Contents</span></button><img src="'+BOOK.badge_s+'" alt="badge"><div class="ttl" data-go="#/">National 5 Applications<small>HOLY CROSS MATHEMATICS DEPARTMENT</small></div><div class="sp"></div><div class="zm"><span class="zl" title="Zoom">A</span><input type="range" id="zoom" min="30" max="180" step="5" value="100" title="Zoom"><span class="zv" id="zv">100%</span><button id="fw" title="Switch between the original page width and full width">Full width</button></div><a class="b" id="ans" href="#/answers" title="Answers"><span class="lbl">Answers</span><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></a><button id="prt" title="Print page"><span class="lbl">Print page</span><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><rect x="7" y="14" width="10" height="7"/></svg></button></div>'+
+   '<div class="hdr"><button class="menu" id="menu" title="Hide or show the contents menu">☰<span class="lbl"> Contents</span></button><img src="'+BOOK.badge_s+'" alt="badge"><div class="ttl" data-go="#/">National 5 Applications<small>HOLY CROSS MATHEMATICS DEPARTMENT</small></div><div class="sp"></div><div class="zm"><span class="zl" title="Zoom">A</span><input type="range" id="zoom" min="50" max="200" step="5" value="100" title="Zoom"><span class="zv" id="zv">100%</span></div><a class="b" id="ans" href="#/answers" title="Answers"><span class="lbl">Answers</span><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></a><button id="prt" title="Print page"><span class="lbl">Print page</span><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><rect x="7" y="14" width="10" height="7"/></svg></button></div>'+
    '<nav class="side" id="side"><input id="q" placeholder="Search topics…" autocomplete="off"><div id="navlist"></div></nav><main class="main" id="main"></main>');
   let nh='';
   BOOK.chapters.forEach(c=>{
@@ -407,13 +407,13 @@ function tocHTML(links, pages){
   }
   $('#prt').onclick=printPage;
   // zoom slider and full-width toggle (desktop)
-  const ZB=window.innerWidth>900?1.7:1;
-  function setZoom(v){ document.getElementById('main').style.zoom=(v/100*ZB); $('#zv').textContent=v+'%'; $('#zoom').value=v; try{ localStorage.setItem('hcZoom3',String(v)); }catch(e){} }
+  const ZB=window.innerWidth>900?3.06:1;
+  function setZoom(v){ document.getElementById('main').style.zoom=(v/100*ZB); $('#zv').textContent=v+'%'; $('#zoom').value=v; try{ localStorage.setItem('hcZoom4',String(v)); }catch(e){} }
   $('#zoom').addEventListener('input',e=>setZoom(+e.target.value));
   $('#zv').onclick=()=>setZoom(100);
-  function setFull(on){ document.body.classList.toggle('fullw',on); $('#fw').textContent=on?'Original width':'Full width'; try{ localStorage.setItem('hcFull2',on?'1':'0'); }catch(e){} }
-  $('#fw').onclick=()=>setFull(!document.body.classList.contains('fullw'));
-  try{ const z=+localStorage.getItem('hcZoom3'); if(z>=30&&z<=180) setZoom(z); else if(window.innerWidth>900) setZoom(100);  }catch(e){ if(window.innerWidth>900) setZoom(100); }
+  function setFull(on){ document.body.classList.toggle('fullw',on);  try{ localStorage.setItem('hcFull2',on?'1':'0'); }catch(e){} }
+  
+  try{ const z=+localStorage.getItem('hcZoom4'); if(z>=50&&z<=200) setZoom(z); else if(window.innerWidth>900) setZoom(100);  }catch(e){ if(window.innerWidth>900) setZoom(100); }
   // contents menu: hide / show (remembered where the browser allows it)
   try{ if(localStorage.getItem('hcMenuHidden')==='1') document.body.classList.add('nosb'); }catch(e){}
   $('#menu').onclick=()=>{
@@ -421,7 +421,7 @@ function tocHTML(links, pages){
   };
   document.body.classList.remove('nosb');
   document.getElementById('main').addEventListener('click',()=>$('#side').classList.remove('show'));
-  { let f2='1'; try{ f2=localStorage.getItem('hcFull2')||'1'; }catch(e){} setFull(f2!=='0'); }
+  setFull(true);
   $('#q').addEventListener('input',e=>{
     const v=e.target.value.toLowerCase().trim();
     document.querySelectorAll('#navlist .c').forEach(c=>{
