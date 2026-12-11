@@ -2963,6 +2963,8 @@ function selectTopics(cid,w,sk,last,uses){
   const R=makeR(cid+'|sel|'+w);const pool=sk.slice(0,k);const counts={};const out=[];
   const newOnes=st.cfg.mode==='all'?pool.filter(t=>!uses[t.id]):pool.slice(kPrev);const guarantee=newOnes.length&&k>newOnes.length?Math.min(q-1,Math.ceil(q*0.35),newOnes.length*2):0;
   if(guarantee){let i=0;while(out.length<guarantee){const t=newOnes[i%newOnes.length];out.push(t.id);counts[t.id]=(counts[t.id]||0)+1;i++}}
+  const lastCh=pool[pool.length-1].chapter,LAT=pool.filter(t=>t.chapter===lastCh);
+  if(LAT.length&&LAT.length<pool.length){const need=Math.ceil(q*0.4);let have=out.filter(id=>SK[cid].byId[id].chapter===lastCh).length;let i=Math.floor(R.f()*LAT.length);while(have<need&&out.length<q){const t=LAT[i%LAT.length];out.push(t.id);counts[t.id]=(counts[t.id]||0)+1;have++;i++}}
   const wt=(t,idx)=>{const gap=uses[t.id]?Math.min(6,w-(last[t.id]||0)):6;const x=(1+0.8*gap)*(uses[t.id]?1:2.5)*(1+0.6*idx/Math.max(1,pool.length-1));return x/Math.pow(1+(counts[t.id]||0),1.7)};
   while(out.length<q){let tot=0;const ws=pool.map((t,i)=>{const v=wt(t,i);tot+=v;return v});let r=R.f()*tot,pick=pool.length-1;for(let i=0;i<ws.length;i++){r-=ws[i];if(r<=0){pick=i;break}}
     const t=pool[pick];out.push(t.id);counts[t.id]=(counts[t.id]||0)+1}
