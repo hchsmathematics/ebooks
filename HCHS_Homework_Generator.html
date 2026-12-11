@@ -2921,7 +2921,7 @@ const KEY='hchs_homework_generator_v1';
 let storageOK=true;
 const DEFAULT_CFG={q1:10,t1:10,q2:12,t2:20,q3:15,start:1,pace:1,mode:'all',weeks:40,space:'s',labels:false};
 function freshCourse(){return {ticks:{},done:{},ver:{},saved:{},view:null}}
-function freshState(){return {course:'s2b1',tab:'topics',cfg:Object.assign({},DEFAULT_CFG),courses:Object.keys(COURSES).reduce((o,k)=>{o[k]=freshCourse();return o},{}),showAns:false}}
+function freshState(){return {course:'s1',tab:'topics',cfg:Object.assign({},DEFAULT_CFG),courses:Object.keys(COURSES).reduce((o,k)=>{o[k]=freshCourse();return o},{}),showAns:false}}
 let st=(function(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.courses){const f=freshState();s.cfg=Object.assign(f.cfg,s.cfg||{});if(!s.cfg.v2){s.cfg.mode='all';s.cfg.v2=1;Object.keys(s.courses).forEach(c=>{const t=s.courses[c].ticks||{};Object.keys(t).forEach(k=>{if(t[k]!==true)delete t[k]})})}Object.keys(COURSES).forEach(c=>{s.courses[c]=Object.assign(freshCourse(),s.courses[c]||{})});return Object.assign(f,s)}}catch(e){storageOK=false}return freshState()})();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){storageOK=false;const n=document.getElementById('storewarn');if(n)n.style.display='block'}fileSaveSoon()}
 /* ---- linked progress file (Chrome / Edge) ---- */
