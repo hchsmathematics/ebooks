@@ -3146,7 +3146,7 @@ $('codeIn').onkeydown=e=>{if(e.key==='Enter')$('btnCode').click()};
 /* ---------- Google Form quiz ---------- */
 let qzMode='mc',qzItems=null,qzImgs=null,qzTitle='',qzCode='';
 async function qzPrepare(){const cid=codeView?codeView.cid:st.course,w=codeView?codeView.w:viewWeek();const sh=codeView?codeView.sh:buildSheet(cid,w);
-  if(!sh.items.length)throw new Error('This week has no questions yet. Tick some topics first, then try again.');qzCode=sheetCode(cid,w,sh);qzTitle='Level '+COURSES[cid].name+', Week '+w;qzItems=sh.items.map(it=>QZ.item(it,cid));qzImgs=[];
+  if(!sh.items.length)throw new Error('This week has no questions yet. Tick some topics first, then try again.');qzCode=sheetCode(cid,w,sh);qzTitle=COURSES[cid].name+', Week '+w;qzItems=sh.items.map(it=>QZ.item(it,cid));qzImgs=[];
   for(const q of qzItems){let b='';if(q.svg){try{b=await QZ.png(q.svg)}catch(e){b=''}}qzImgs.push(b)}}
 function qzShow(){if(!qzItems)return;$('qzMC').className=qzMode==='mc'?'on':'';$('qzTY').className=qzMode==='ty'?'on':'';
   $('qzh').textContent='Google Form Quiz \u2013 '+qzTitle.replace(/^Level /,'Level ');
