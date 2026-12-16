@@ -236,12 +236,12 @@ footer.py-6{padding-top:1.5rem;padding-bottom:1.5rem}footer.text-center{text-ali
 /* screen answers: one flowing row layout (no jumped columns, a) b) stay together) */
 @media screen{
 .page .ansgrid{display:flex!important;flex-wrap:wrap;gap:5px 18px;align-items:flex-start}
-.page .ansgrid .a{flex:0 1 calc(5.4em * var(--s,1) + 18px * (var(--s,1) - 1));white-space:nowrap;grid-column:auto!important}
+.page .ansgrid .a{flex:0 0 auto;min-width:min(100%,calc(5.4em * var(--s,1) + 18px * (var(--s,1) - 1)));width:max-content;max-width:100%;white-space:normal;overflow-wrap:anywhere;grid-column:auto!important}
 .page .ansgrid .a.s1{--s:1}.page .ansgrid .a.s2{--s:1.7}.page .ansgrid .a.s3{--s:2.4}.page .ansgrid .a.s4{--s:3.1}
-.page .ansgrid .a.s6{flex:0 0 100%;white-space:normal}
+.page .ansgrid .a.s6{flex:0 0 100%;width:auto}
 .page .ansgrid>.afs{flex:0 0 100%}
 .page .ansgrid .qg{display:flex!important;flex-wrap:wrap;gap:5px 18px;max-width:100%}
-.page .ansgrid .qg.k{flex-wrap:nowrap;flex:0 1 auto}
+.page .ansgrid .qg.k{flex-wrap:wrap;flex:0 1 auto}
 .page .ansgrid .qg.k{gap:5px 11px}
 .page .ansgrid .qg.k .a{flex:0 0 auto;min-width:3em;gap:1mm}
 }
