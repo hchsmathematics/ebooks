@@ -410,7 +410,28 @@ function tocHTML(links, pages){
   const ZB=window.innerWidth>900?3.06:1;
   function setZoom(v){ document.getElementById('main').style.zoom=(v/100*ZB); $('#zv').textContent=v+'%'; $('#zoom').value=v; try{ localStorage.setItem('hcZoom4',String(v)); }catch(e){} }
   $('#zoom').addEventListener('input',e=>setZoom(+e.target.value));
-  $('#zv').onclick=()=>setZoom(100);
+  $('#zv').onclick=()=>{ setZoom(100); fitLater(); };
+  /* responsive columns: reduce the number of columns when an item would wrap (screen only) */
+  let fitT=0;
+  function fitCols(){
+    const mn=document.getElementById('main'); if(!mn) return;
+    mn.querySelectorAll('.grid, .lay').forEach(g=>{
+      if(!g.dataset.tpl){ g.dataset.tpl=g.style.gridTemplateColumns; const m=g.dataset.tpl.match(/^repeat\((\d+),/); g.dataset.n=m?m[1]:'1'; }
+      const N=+g.dataset.n; if(N<2) return;
+      g.style.gridTemplateColumns='repeat('+N+',max-content)';
+      const W=g.clientWidth, gap=parseFloat(getComputedStyle(g).columnGap)||0;
+      let mx=0; for(const c of g.children){ const w=c.offsetWidth; if(w<=W && w>mx) mx=w; }
+      let k=N; if(mx===0) k=1; else while(k>1 && k*mx+(k-1)*gap>W) k--;
+      g.style.gridTemplateColumns = k===N ? g.dataset.tpl : 'repeat('+k+',minmax(0,1fr))';
+    });
+  }
+  function fitLater(){ clearTimeout(fitT); fitT=setTimeout(()=>requestAnimationFrame(fitCols),120); }
+  function unfit(){ document.querySelectorAll('#main .grid, #main .lay').forEach(g=>{ if(g.dataset.tpl!==undefined) g.style.gridTemplateColumns=g.dataset.tpl; }); }
+  $('#zoom').addEventListener('input',fitLater);
+  window.addEventListener('resize',fitLater);
+  window.addEventListener('beforeprint',unfit); window.addEventListener('afterprint',fitLater);
+  new MutationObserver(fitLater).observe(document.getElementById('main'),{childList:true});
+
   function setFull(on){ document.body.classList.toggle('fullw',on);  try{ localStorage.setItem('hcFull2',on?'1':'0'); }catch(e){} }
   
   try{ const z=+localStorage.getItem('hcZoom4'); if(z>=50&&z<=200) setZoom(z); else if(window.innerWidth>900) setZoom(100);  }catch(e){ if(window.innerWidth>900) setZoom(100); }
